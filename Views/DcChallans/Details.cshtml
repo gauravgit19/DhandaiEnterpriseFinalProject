@@ -1,0 +1,76 @@
+@model DcChallan 
+@{var s=(List <EwaySummaryVm>)ViewBag.Summary;
+var c=ViewBag.Company;ViewData["Title"]="DC "+Model.DcNo;
+} 
+<div class="d-flex justify-content-between no-print">
+    <h2>DC Challan</h2>
+    <div>
+      <button onclick="window.print()" class="btn btn-outline-primary">
+        <i class="bi bi-printer"></i> Print DC </button>
+      <a asp-action="Download" asp-route-id="@Model.Id" class="btn btn-outline-success">
+        <i class="bi bi-download"></i> Download DC </a>
+      <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Edit DC Grid</a>
+    </div>
+  </div>
+  <div class="card mt-3">
+    <div class="card-body">
+      <h1 class="text-center">Delivery Challan</h1>
+      <div class="row">
+        <div class="col-6">
+          <h5>From</h5>
+          <b>@c["FromName"]</b>
+          <br>@c["FromAddress"] <br>GST: @c["FromGst"] <br>Contact: @c["FromContact"]
+        </div>
+        <div class="col-6">
+          <h5>To</h5>
+          <b>@c["ToName"]</b>
+          <br>@c["ToAddress"] <br>GST: @c["ToGst"] <br>Contact: @c["ToContact"]
+        </div>
+      </div>
+      <hr>
+      <p>
+        <b>Date:</b> @Model.Date.ToString("dd-MM-yyyy") &nbsp; <b>DC No.:</b> @Model.DcNo &nbsp; <b>E-way Bill:</b> @(Model.EwayBillNo??"-")
+      </p>
+      <table class="table table-bordered">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Type</th>
+            <th>No.</th>
+            <th>PO</th>
+            <th>HSN</th>
+            <th>Qty</th>
+            <th>Nos.</th>
+            <th>Description</th>
+            <th>Rate</th>
+          </tr>
+        </thead>
+        <tbody>@foreach(var x in Model.Items){ <tr>
+            <td>@x.Product?.ProductName</td>
+            <td>@x.Product?.ProductType</td>
+            <td>@x.Product?.ProductNo</td>
+            <td>@x.Product?.PoNo</td>
+            <td>@x.Product?.HsnCode</td>
+            <td>@x.Quantity</td>
+            <td>@x.Nos</td>
+            <td>@x.Description</td>
+            <td>@x.Product?.Rate.ToString("N2")</td>
+          </tr>} </tbody>
+      </table>
+      <h4 class="mt-4">E-way Bill Calculation</h4>
+      <table class="table table-bordered">
+        <thead>
+          <tr>
+            <th>HSN Code</th>
+            <th>Total Quantity</th>
+            <th>Total Amount</th>
+          </tr>
+        </thead>
+        <tbody>@foreach(var x in s){ <tr>
+            <td>@x.HsnCode</td>
+            <td>@x.Quantity</td>
+            <td>@x.TotalAmount.ToString("N2")</td>
+          </tr>} </tbody>
+      </table>
+    </div>
+  </div>

@@ -1,0 +1,24 @@
+@model Product 
+@{ViewData["Title"]="Product Details";} 
+<div class="d-flex justify-content-between">
+  <h2>Product Details</h2>
+  <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Edit</a>
+</div>
+<div class="card mt-3">
+  <div class="card-body">
+    <dl class="row">
+      <dt class="col-sm-3">Product Name</dt>
+      <dd class="col-sm-9">@Model.ProductName</dd>
+      <dt class="col-sm-3">Product Type</dt>
+      <dd class="col-sm-9">@Model.ProductType</dd>
+      <dt class="col-sm-3">Product No.</dt>
+      <dd class="col-sm-9">@Model.ProductNo</dd>
+      <dt class="col-sm-3">HSN Code</dt>
+      <dd class="col-sm-9">@Model.HsnCode</dd>
+      <dt class="col-sm-3">PO No.</dt>
+      <dd class="col-sm-9">@Model.PoNo</dd>
+      <dt class="col-sm-3">Rate</dt>
+      <dd class="col-sm-9">@Model.Rate.ToString("N2")</dd>
+    </dl>
+  </div>
+</div>

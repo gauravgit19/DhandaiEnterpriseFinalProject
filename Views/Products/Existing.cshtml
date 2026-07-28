@@ -1,0 +1,54 @@
+@model ProductOptionsVm
+@{ViewData["Title"]="Create from Existing Product";}
+<h2>Create from Existing Product</h2>
+<div class="card">
+  <div class="card-body">
+    <form method="post">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Product Name</label>
+          <select id="name" name="ProductName" class="form-select">
+            <option value="">Select product name</option>@foreach(var x in Model.Names){ <option>@x</option>}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Product Type</label>
+          <select id="type" name="ProductType" class="form-select">
+            <option value="">Select product type</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Product No.</label>
+          <input id="no" name="ProductNo" class="form-control">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">HSN Code</label>
+          <input id="hsn" name="HsnCode" class="form-control">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">PO No.</label>
+          <input name="PoNo" class="form-control">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Rate</label>
+          <input name="Rate" type="number" step=".01" class="form-control">
+        </div>
+      </div>
+      <button class="btn btn-primary mt-4">Save as New Entry</button>
+    </form>
+  </div>
+</div> 
+@section Scripts {
+    <script>
+  $('#name').change(function() {
+        $.getJSON('/Products/Types', {
+              name: this.value
+            }, x => $('#type').html(' < option value = "" > Select product type < /option>'+x.map(v=>` < option > $ {
+                v
+              } < /option>`).join('')))});$('#type').change(function(){$.getJSON('/Products / Variants ',{name:$('
+              #name ').val(),type:this.value},x=>{if(x.length){$('
+              #hsn ').val(x[0].hsnCode);$('
+              #no ').val('
+              ')}})});
+</script>
+}

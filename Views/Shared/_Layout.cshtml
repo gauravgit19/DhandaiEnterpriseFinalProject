@@ -1,0 +1,24 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>@ViewData["Title"] - Dhandai Enterprise</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="~/css/site.css">
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+      <div class="container"><a class="navbar-brand" asp-controller="Products" asp-action="Index">Dhandai Enterprise</a>
+        <div class="navbar-nav"><a class="nav-link" asp-controller="Products" asp-action="Index">Product Master</a><a class="nav-link" asp-controller="DcChallans" asp-action="Index">DC Challan</a></div>
+        <div class="ms-auto text-white d-flex align-items-center gap-2"><span>@User.Identity?.Name</span>
+          <form asp-controller="Account" asp-action="Logout" method="post"><button class="btn btn-sm btn-light">Logout</button></form>
+        </div>
+      </div>
+    </nav>
+    <main class="container py-4">@RenderBody()</main>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>@await RenderSectionAsync("Scripts",required:false)
+  </body>
+</html>

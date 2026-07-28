@@ -1,0 +1,41 @@
+@model IEnumerable<DcChallan>
+@{
+    ViewData["Title"]="DC Challan";
+}
+<div class="d-flex justify-content-between">
+    <h2>DC Challan</h2>
+    <a asp-action="Create" class="btn btn-primary">
+      <i class="bi bi-plus-lg"></i> Add New DC </a>
+  </div>
+  <div class="card mt-3">
+    <div class="card-body">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>DC No.</th>
+            <th>E-way Bill No.</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>@foreach(var d in Model){ <tr>
+            <td>@d.Date.ToString("dd-MM-yyyy")</td>
+            <td>@d.DcNo</td>
+            <td>@d.EwayBillNo</td>
+            <td>
+              <a asp-action="Details" asp-route-id="@d.Id" class="btn btn-sm btn-info">
+                <i class="bi bi-eye"></i>
+              </a>
+              <a asp-action="Edit" asp-route-id="@d.Id" class="btn btn-sm btn-warning">
+                <i class="bi bi-pencil"></i>
+              </a>
+              <form asp-action="Delete" asp-route-id="@d.Id" method="post" class="d-inline" onsubmit="return confirm('Delete this DC?')">
+                <button class="btn btn-sm btn-danger">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </td>
+          </tr>} </tbody>
+      </table>
+    </div>
+  </div>

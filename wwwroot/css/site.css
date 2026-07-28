@@ -1,0 +1,32 @@
+body {
+    background: #f6f8fb;
+}
+
+.card {
+    border: 0;
+    box-shadow: 0 4px 18px #00000012;
+}
+
+.table-actions {
+    white-space: nowrap;
+}
+
+.required:after {
+    content: " *";
+    color: #dc3545;
+}
+
+@media print {
+    nav,
+    .no-print {
+        display: none !important;
+    }
+
+    body {
+        background: white;
+    }
+
+    .card {
+        box-shadow: none;
+    }
+}

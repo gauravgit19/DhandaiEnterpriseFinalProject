@@ -1,0 +1,233 @@
+@model DcEditVm 
+@{
+var products=(List <Product>)ViewBag.Products; 
+var edit=Model.Id>0; 
+ViewData["Title"]=edit?"Edit DC":"New DC";
+var names=products.Select(x=>x.ProductName).Distinct().OrderBy(x=>x).ToList();
+} 
+<h2>@ViewData["Title"]</h2>
+  <form method="post" asp-action="@(edit?" Edit":"Create")" id="dcForm">
+    <input asp-for="Id" type="hidden">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="card mb-3">
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label asp-for="Date" class="form-label"></label>
+            <input asp-for="Date" class="form-control">
+          </div>
+          <div class="col-md-4">
+            <label asp-for="DcNo" class="form-label"></label>
+            <input asp-for="DcNo" class="form-control">
+          </div>
+          <div class="col-md-4">
+            <label asp-for="EwayBillNo" class="form-label"></label>
+            <input asp-for="EwayBillNo" class="form-control">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card mb-3">
+      <div class="card-body">
+        <h5 class="mb-3">Add Product Row</h5>
+        <div class="row g-3 align-items-end">
+          <div class="col-lg-2 col-md-4">
+            <label class="form-label">Product Name</label>
+            <select id="pickName" class="form-select">
+              <option value="">Select name</option>
+              @foreach(var n in names)
+              {
+                  <option value="@n">@n</option>
+              }
+            </select>
+          </div>
+          <div class="col-lg-2 col-md-4">
+            <label class="form-label">Product Type</label>
+            <select id="pickType" class="form-select" disabled>
+              <option value="">Select type</option>
+            </select>
+          </div>
+          <div class="col-lg-2 col-md-4">
+            <label class="form-label">Product No.</label>
+            <select id="pickNo" class="form-select" disabled>
+              <option value="">Select number</option>
+            </select>
+          </div>
+          <div class="col-lg-2 col-md-4">
+            <label class="form-label">Product PO</label>
+            <select id="pickPo" class="form-select" disabled>
+              <option value="">Select PO</option>
+            </select>
+          </div>
+          <div class="col-lg-2 col-md-4">
+            <label class="form-label">HSN Code</label>
+            <input id="pickHsn" class="form-control" readonly>
+          </div>
+          <div class="col-lg-1 col-md-4">
+            <label class="form-label">Quantity</label>
+            <input id="pickQty" type="number" min="0.01" step="0.01" class="form-control">
+          </div>
+          <div class="col-lg-1 col-md-4">
+            <label class="form-label">Nos.</label>
+            <input id="pickNos" type="number" min="1" value="1" class="form-control">
+          </div>
+          <div class="col-md-10">
+            <label class="form-label">Description</label>
+            <textarea id="pickDesc" class="form-control" rows="2"></textarea>
+          </div>
+          <div class="col-md-2 d-grid">
+            <button type="button" id="addProduct" class="btn btn-outline-primary">
+              <i class="bi bi-plus-lg"></i> Add Row </button>
+          </div>
+        </div>
+        <div id="pickError" class="text-danger mt-2"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <h5>Added Product Details</h5>
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover align-middle" id="items">
+            <thead>
+              <tr>
+                <th>Product Name</th>
+                <th>Type</th>
+                <th>Product No.</th>
+                <th>PO</th>
+                <th>HSN</th>
+                <th>Quantity</th>
+                <th>Nos.</th>
+                <th>Description</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="emptyMessage" class="text-muted text-center py-3">No product row added.</div>
+        <button class="btn btn-primary float-end" id="saveDc">Save DC</button>
+      </div>
+    </div>
+  </form> 
+  @section Scripts {
+      <script>
+    const allProducts = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(products, new System.Text.Json.JsonSerializerOptions {
+      PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase
+    }));
+    const existing = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Items, new System.Text.Json.JsonSerializerOptions {
+      PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase
+    }));
+    const reset = (selector, text) => $(selector).html(`
+									<option value="">${text}</option>`).prop('disabled', true);
+    const options = (selector, values, text) => $(selector).html(`
+									<option value="">${text}</option>` + values.map(x => `
+									<option value="${$('
+										<div>').text(x).html()}">${$('
+											<div>').text(x).html()}
+											</option>`).join('')).prop('disabled', false);
+    $('#pickName').on('change', function() {
+      reset('#pickType', 'Select type');
+      reset('#pickNo', 'Select number');
+      reset('#pickPo', 'Select PO');
+      $('#pickHsn').val('');
+      const vals = [...new Set(allProducts.filter(x => x.productName === this.value).map(x => x.productType))].sort();
+      if (vals.length) options('#pickType', vals, 'Select type');
+    });
+    $('#pickType').on('change', function() {
+      reset('#pickNo', 'Select number');
+      reset('#pickPo', 'Select PO');
+      $('#pickHsn').val('');
+      const n = $('#pickName').val(),
+        t = this.value;
+      const vals = [...new Set(allProducts.filter(x => x.productName === n && x.productType === t).map(x => x.productNo))].sort();
+      if (vals.length) options('#pickNo', vals, 'Select number');
+    });
+    $('#pickNo').on('change', function() {
+      reset('#pickPo', 'Select PO');
+      $('#pickHsn').val('');
+      const n = $('#pickName').val(),
+        t = $('#pickType').val(),
+        no = this.value;
+      const vals = [...new Set(allProducts.filter(x => x.productName === n && x.productType === t && x.productNo === no).map(x => x.poNo))].sort();
+      if (vals.length) options('#pickPo', vals, 'Select PO');
+    });
+    $('#pickPo').on('change', function() {
+      const p = findSelected();
+      $('#pickHsn').val(p ? p.hsnCode : '');
+    });
+
+    function findSelected() {
+      return allProducts.find(x => x.productName === $('#pickName').val() && x.productType === $('#pickType').val() && x.productNo === $('#pickNo').val() && x.poNo === $('#pickPo').val());
+    }
+
+    function esc(v) {
+      return $(' < div > ').text(v??'
+          ').html();}
+          function addRow(p, qty, nos, description) {
+            const row = $(`
+												<tr data-product-id="${p.id}">
+													<td>${esc(p.productName)}
+														<input type="hidden" class="pid" value="${p.id}">
+														</td>
+														<td>${esc(p.productType)}</td>
+														<td>${esc(p.productNo)}</td>
+														<td>${esc(p.poNo)}</td>
+														<td>${esc(p.hsnCode)}</td>
+														<td>${esc(qty)}
+															<input type="hidden" class="qty" value="${esc(qty)}">
+															</td>
+															<td>${esc(nos)}
+																<input type="hidden" class="nos" value="${esc(nos)}">
+																</td>
+																<td>${esc(description)}
+																	<input type="hidden" class="desc" value="${esc(description)}">
+																	</td>
+																	<td>
+																		<button type="button" class="btn btn-sm btn-danger remove" title="Remove">
+																			<i class="bi bi-trash"></i>
+																		</button>
+																	</td>
+																</tr>`);
+            $('#items tbody').append(row);
+            renumber();
+          }
+
+          function renumber() {
+            $('#items tbody tr').each(function(i) {
+              $(this).find('.pid').attr('name', `Items[${i}].ProductId`);
+              $(this).find('.qty').attr('name', `Items[${i}].Quantity`);
+              $(this).find('.nos').attr('name', `Items[${i}].Nos`);
+              $(this).find('.desc').attr('name', `Items[${i}].Description`);
+            });
+            $('#emptyMessage').toggle($('#items tbody tr').length === 0);
+          }
+          $('#addProduct').on('click', function() {
+            const p = findSelected(),
+              qty = parseFloat($('#pickQty').val()),
+              nos = parseInt($('#pickNos').val()),
+              desc = $('#pickDesc').val();
+            if (!p || !qty || qty <= 0 || !nos || nos < 1) {
+              $('#pickError').text('Select Product Name, Type, Product No., PO and enter valid Quantity and Nos.');
+              return;
+            }
+            $('#pickError').text('');
+            addRow(p, qty, nos, desc);
+            $('#pickName').val('');
+            reset('#pickType', 'Select type');
+            reset('#pickNo', 'Select number');
+            reset('#pickPo', 'Select PO');
+            $('#pickHsn,#pickQty,#pickDesc').val('');
+            $('#pickNos').val(1);
+          }); $(document).on('click', '.remove', function() {
+            $(this).closest('tr').remove();
+            renumber();
+          }); $('#dcForm').on('submit', function(e) {
+            if ($('#items tbody tr').length === 0) {
+              e.preventDefault();
+              $('#pickError').text('Please add at least one product row before saving.');
+            }
+          }); existing.forEach(x => {
+            const p = allProducts.find(y => y.id === x.productId);
+            if (p) addRow(p, x.quantity, x.nos, x.description);
+          }); renumber();
+  </script> }
