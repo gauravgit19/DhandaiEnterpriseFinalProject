@@ -19,7 +19,7 @@ public class DcChallanService (AppDbContext db) : IDcChallanService
     public async Task<string> NextNo ()
     {
         var n = await db.DcChallans.CountAsync() + 1;
-        return "DC-{DateTime.Today:yyyyMMdd}-{n:0000}";
+        return $"DC-{DateTime.Today:yyyyMMdd}-{n:0000}";
     }
     public async Task<int> Save (DcEditVm vm)
     {

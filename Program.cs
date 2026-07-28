@@ -19,7 +19,9 @@ builder.Logging.AddProvider(
     new FileLoggerProvider( Path.Combine( builder.Environment.ContentRootPath, "Logs" ) )
 );
 builder.Services.AddScoped<AuditActionFilter>();
-builder.Services.AddControllersWithViews( o => o.Filters.AddService<AuditActionFilter>() );
+builder.Services.AddControllersWithViews( o => 
+o.Filters.AddService<AuditActionFilter>() 
+);
 var provider = builder.Configuration [ "DatabaseProvider" ] ?? "Sqlite";
 if (provider.Equals( "SqlServer", StringComparison.OrdinalIgnoreCase ))
     builder.Services.AddDbContext<AppDbContext>(

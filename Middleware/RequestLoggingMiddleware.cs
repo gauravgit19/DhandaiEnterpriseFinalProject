@@ -2,6 +2,16 @@ namespace DhandaiEnterprise.Middleware;
 
 public class RequestLoggingMiddleware (RequestDelegate next, ILogger<RequestLoggingMiddleware> logger)
 {
+    //private readonly RequestDelegate _next;
+    //private readonly ILogger<RequestLoggingMiddleware> _logger;
+
+    //public RequestLoggingMiddleware (
+    //    RequestDelegate next,
+    //    ILogger<RequestLoggingMiddleware> logger)
+    //{
+    //    _next = next;
+    //    _logger = logger;
+    //}
     public async Task InvokeAsync (HttpContext context)
     {
         var sw = System.Diagnostics.Stopwatch.StartNew();
